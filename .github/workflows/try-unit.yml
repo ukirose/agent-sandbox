@@ -1,0 +1,30 @@
+name: try-unit
+on:
+  pull_request:
+    branches: [try-base-2772]
+permissions:
+  contents: read
+jobs:
+  changed-part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python dev/ci/shared/test_runner.py -v
+      - run: python dev/tools/flake_report_test.py
+      - run: python dev/tools/test_unit_test.py
+  test-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: ./dev/tools/test-unit
